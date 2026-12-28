@@ -1,0 +1,14 @@
+# SRCNN with a wider first layer and smaller kernels than the paper (5-1-5), 16 k parameters.
+model = "srcnn"
+epochs = 100
+batch_size = 16
+learning_rate = 1e-3
+eval_every = 2
+
+dihedral_aug = true
+redegrade_prob = 0.5
+crop_size = 96
+
+[model_args]
+channels = [128, 32]
+kernels = [5, 1, 5]

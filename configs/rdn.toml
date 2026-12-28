@@ -1,0 +1,18 @@
+# RDN with 6 blocks of 6 dense layers, 5.5 M parameters. About 30 minutes on an RTX 4050 laptop GPU.
+model = "rdn"
+epochs = 100
+batch_size = 16
+learning_rate = 5e-4
+eval_every = 2
+
+# Augmentation: random flips and rotations. Half of the batches are fresh crops that are
+# downscaled again with the recovered kernel.
+dihedral_aug = true
+redegrade_prob = 0.5
+crop_size = 96
+
+[model_args]
+features = 64
+growth = 64
+blocks = 6
+layers = 6

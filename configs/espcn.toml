@@ -1,0 +1,14 @@
+# ESPCN with one extra layer, 256 k parameters.
+model = "espcn"
+epochs = 100
+batch_size = 16
+learning_rate = 1e-3
+eval_every = 2
+
+dihedral_aug = true
+redegrade_prob = 0.5
+crop_size = 96
+
+[model_args]
+channels = [128, 64, 32]
+kernels = [7, 5, 3, 3]
