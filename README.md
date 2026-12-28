@@ -44,6 +44,8 @@ To make sure this was not a lucky match, `superres analyze` also solves for the 
 
 The learning rate now warms up and follows a cosine decay, and the final network is a running average of the weights. Images are randomly flipped and rotated. With the exact downscaling operator, any high-resolution crop can also become a new training pair, so half of the batches are random 96x96 crops that are downscaled again on the GPU.
 
+Training also takes 100 epochs instead of the 35 to 40 used before, but length alone does not explain the gain. After 10 epochs the RDN was already at an MSE of 375.8, better than the 394.3 that the course version reached after 40. How much each part of the recipe contributes was not measured separately.
+
 The recovered kernel is useful even without a network. Iterative back-projection corrects an image until it downscales to the given input. It learns nothing, and still beats 43 of the 133 networks trained during the course.
 
 ### 3. Dropping the consistency loss
