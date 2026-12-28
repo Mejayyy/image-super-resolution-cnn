@@ -1,5 +1,7 @@
 # Image Super-Resolution with CNNs
 
+[![tests](https://github.com/Mejayyy/image-super-resolution-cnn/actions/workflows/tests.yml/badge.svg)](https://github.com/Mejayyy/image-super-resolution-cnn/actions/workflows/tests.yml)
+
 4x upscaling of 32x32 images with three convolutional networks written in PyTorch: **SRCNN**, **ESPCN** and **RDN**.
 
 ![The same validation images upscaled by every method](assets/comparison.png)
