@@ -11,7 +11,7 @@
 This started as an entry for the Deep Learning course competition at the University of Bucharest and was later reworked. The networks stayed the same. What changed is how they are trained, along with a wrong assumption about how the low-resolution images were made.
 
 - **A 4x smaller network now beats the best course model.** The 5.5 M parameter RDN reaches 23.86 dB (MSE 326.1). The course version needed 22.6 M parameters for 23.06 dB (MSE 388.2).
-- **The gain was traced to its source.** Adding the training changes one at a time shows that random flips and rotations did most of the work.
+- **The gain was traced to its source.** Adding the training changes step by step shows that random flips and rotations did most of the work.
 - **The downscaling kernel was recovered from the data.** It is anti-aliased bicubic, not the average pooling assumed at first, and it reproduces 88% of the input pixels exactly.
 - **Every number is measured with the code in this repository** on 1,250 validation images. The retrained networks never used them, not even for choosing an epoch.
 
@@ -39,7 +39,7 @@ SRCNN and ESPCN cost the same to run, because SRCNN filters the upscaled 128x128
 
 The learning rate now warms up and follows a cosine decay, weight decay is gone, and the final network is a running average of the weights. Images are randomly flipped and rotated. Half of the batches are random 96x96 crops, downscaled again with the kernel from the next section. Training takes 100 epochs instead of the 35 to 40 used before.
 
-To find out what helped, the RDN was also trained with parts of this recipe switched off. Each row adds one change to the row above:
+To find out what helped, the RDN was also trained with parts of this recipe switched off. Each row builds on the one above:
 
 | RDN with 6 blocks | Epochs | MSE | Change | PSNR (dB) |
 |---|---:|---:|---:|---:|
