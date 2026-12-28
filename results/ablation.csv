@@ -1,0 +1,6 @@
+recipe,epochs,train_mse,mse,psnr,ssim,best_epoch,best_epoch_mse,mse_without_averaging
+Course version,40,,394.32,22.988,0.757,,,
+"New schedule, averaged weights, no weight decay",40,221.02,397.48,23.022,0.7692,18,363.57,398.27
++ flips and rotations,40,327.7,340.48,23.669,0.7864,40,340.48,340.51
++ crops made with the recovered kernel,40,376.96,340.16,23.673,0.7861,40,340.16,340.02
++ longer training,100,351.85,326.14,23.859,0.7936,100,326.14,326.14

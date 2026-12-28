@@ -8,10 +8,11 @@
 
 *Validation images with their PSNR, higher is better. The RDN column uses self-ensembling.*
 
-This started as an entry for the Deep Learning course competition at the University of Bucharest and was later reworked. The networks stayed the same. What changed is how they are trained, starting from a question the course version had answered wrong: how were the low-resolution images made?
+This started as an entry for the Deep Learning course competition at the University of Bucharest and was later reworked. The networks stayed the same. What changed is how they are trained, along with a wrong assumption about how the low-resolution images were made.
 
-- **The downscaling kernel was recovered from the data.** It is anti-aliased bicubic, not the average pooling assumed at first, and it reproduces 88% of the input pixels exactly.
 - **A 4x smaller network now beats the best course model.** The 5.5 M parameter RDN reaches 23.86 dB (MSE 326.1). The course version needed 22.6 M parameters for 23.06 dB (MSE 388.2).
+- **The gain was traced to its source.** Adding the training changes one at a time shows that random flips and rotations did most of the work.
+- **The downscaling kernel was recovered from the data.** It is anti-aliased bicubic, not the average pooling assumed at first, and it reproduces 88% of the input pixels exactly.
 - **Every number is measured with the code in this repository** on 1,250 validation images. The retrained networks never used them, not even for choosing an epoch.
 
 ## Results
@@ -34,7 +35,27 @@ SRCNN and ESPCN cost the same to run, because SRCNN filters the upscaled 128x128
 
 ## What changed
 
-### 1. Finding the real downscaling kernel
+### 1. A better training recipe
+
+The learning rate now warms up and follows a cosine decay, weight decay is gone, and the final network is a running average of the weights. Images are randomly flipped and rotated. Half of the batches are random 96x96 crops, downscaled again with the kernel from the next section. Training takes 100 epochs instead of the 35 to 40 used before.
+
+To find out what helped, the RDN was also trained with parts of this recipe switched off. Each row adds one change to the row above:
+
+| RDN with 6 blocks | Epochs | MSE | Change | PSNR (dB) |
+|---|---:|---:|---:|---:|
+| Course version | 40 | 394.3 |  | 22.99 |
+| New schedule, averaged weights, no weight decay | 40 | 397.5 | +3.2 | 23.02 |
+| + flips and rotations | 40 | 340.5 | -57.0 | 23.67 |
+| + crops made with the recovered kernel | 40 | 340.2 | -0.3 | 23.67 |
+| + longer training | 100 | 326.1 | -14.0 | 23.86 |
+
+**Flips and rotations made the biggest difference.** The new schedule learns faster, but on its own it overfits: the validation error fell to 363.6 after 18 epochs, then climbed back to 397.5 while the training error kept falling to 221. Training longer helped second most.
+
+**Two ideas made no measurable difference.** The extra crops changed the error by only 0.3 at 40 epochs, and averaging the weights by less than 1 in every run. Both are still in the recipe because the published networks were trained before this comparison.
+
+Each row is a single run, so differences of a few points could be chance. The second row also includes two smaller changes, tighter gradient clipping and mixed precision.
+
+### 2. The real downscaling kernel
 
 ![Candidate operators and the recovered kernel](assets/degradation.png)
 
@@ -42,13 +63,7 @@ The competition did not say how its inputs were made. The course version compare
 
 To make sure this was not a lucky match, `superres analyze` also solves for the kernel by least squares without assuming its shape. The result is within 1.6% of the bicubic kernel.
 
-### 2. A better training recipe
-
-The learning rate now warms up and follows a cosine decay, and the final network is a running average of the weights. Images are randomly flipped and rotated. With the exact downscaling operator, any high-resolution crop can also become a new training pair, so half of the batches are random 96x96 crops that are downscaled again on the GPU.
-
-Training also takes 100 epochs instead of the 35 to 40 used before, but length alone does not explain the gain. After 10 epochs the RDN was already at an MSE of 375.8, better than the 394.3 that the course version reached after 40. How much each part of the recipe contributes was not measured separately.
-
-The recovered kernel is useful even without a network. Iterative back-projection corrects an image until it downscales to the given input. It learns nothing, and still beats 43 of the 133 networks trained during the course.
+Extra training crops made with this kernel did not help the RDN, as shown above, but the kernel is useful without any network. Iterative back-projection corrects an image until it downscales to the given input. It learns nothing, and still beats 43 of the 133 networks trained during the course.
 
 ### 3. Dropping the consistency loss
 
